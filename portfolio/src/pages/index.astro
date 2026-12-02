@@ -1,0 +1,198 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectArt from '../components/ProjectArt.astro';
+import SceneMount from '../three/SceneMount.tsx';
+import { profile, about, experience, organizations, projects, skills, education } from '../data/profile';
+const base = import.meta.env.BASE_URL;
+const poster = (n: string) => `${base}posters/${n}.webp`;
+---
+<Base>
+  <main id="main">
+    <section id="top" class="scene-section hero" data-section data-cursor="3d" aria-labelledby="hero-title">
+      <div class="scene-bg">
+        <SceneMount client:load scene="hero" eager poster={poster('hero')} alt="A chrome shield inside a wireframe node cluster, floating over a network grid that sinks toward it." />
+      </div>
+      <div class="hero-grid">
+        <p class="label hero-status" style="align-self:start"><span class="dot" aria-hidden="true"></span>{profile.status}</p>
+        <span></span>
+        <h1 id="hero-title" class="display hero-title"><span class="row">{profile.first}</span><span class="row">{profile.last}</span></h1>
+        <div class="hero-meta">
+          <div class="label">
+            <span class="scroll-cue"><i aria-hidden="true"></i>Scroll to enter</span>
+          </div>
+          <ul class="hero-role">
+            {profile.roleLines.map((l) => <li>{l}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="work" class="work" data-section aria-labelledby="work-title">
+      <div class="work-sticky">
+        <div class="work-head">
+          <div class="section-head">
+            <h2 id="work-title" class="h2" data-scramble>Built to be <span class="accent">tested</span></h2>
+          </div>
+          <nav aria-label="Projects">
+            <ol class="work-rail">
+              {projects.map((p) => <li><span class="b" aria-hidden="true"></span><a href={`#project-${p.id}`}>[{p.id}] {p.placeholder ? 'Add project' : p.name}</a></li>)}
+            </ol>
+          </nav>
+        </div>
+        <div class="work-track">
+          {projects.map((p) => (
+            <article class={`card${p.placeholder ? ' is-placeholder' : ''}`} id={`project-${p.id}`} data-hover>
+              <div class="card-screen">
+                <div class="card-art"><ProjectArt kind={p.art} id={p.id} /></div>
+                <div class="card-copy">
+                  <div class="card-top label"><span>{p.dates}</span><span>Role: {p.role}</span></div>
+                  <div style="align-self:center">
+                    <h3 class="card-title">{p.link ? <a href={p.link} target="_blank" rel="noopener noreferrer">{p.name}<span class="sr-only"> (opens in a new tab)</span></a> : p.name}</h3>
+                    <p class="card-kicker">{p.kicker}</p>
+                    {p.link && <p class="card-cta label" aria-hidden="true">Read the write-up <span>↗</span></p>}
+                  </div>
+                  <div class="card-bottom">
+                    <p>{p.summary}</p>
+                    <ul class="chip-list" aria-label="Stack">{p.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="experience" class="scene-section lab" data-section data-cursor="3d" aria-labelledby="exp-title">
+      <div class="scene-bg">
+        <SceneMount client:idle scene="lab" poster={poster('lab')} alt="A dark gallery with a reflective floor and frosted-glass panels, one per role, lit by two spotlight cones." />
+      </div>
+      <div class="scene-content wrap">
+        <div class="lab-intro">
+          <div class="section-head scrim" style="padding:2rem 2rem 2rem 0;max-width:760px">
+            <h2 id="exp-title" class="h2" data-scramble>Where I <span class="accent">defend</span> &amp; build</h2>
+            <p class="lede">Detection in a SOC, security engineering at a startup, consulting on vulnerability assessment, and challenge design for the CTF community.</p>
+          </div>
+        </div>
+        {experience.map((r, i) => (
+          <div class="role-block">
+            <article class="role-card">
+              <div class="when label"><span>{r.start} – {r.end}</span>{r.end === 'Present' ? <span class="live">Current</span> : <span>Past role</span>}</div>
+              <h3>{r.role}</h3>
+              <p class="org">{r.company}</p>
+              <ul class="chip-list" aria-label="Skills used">{r.tags.map((t) => <li class="chip">{t}</li>)}</ul>
+            </article>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="about" class="scene-section about" data-section data-cursor="3d" aria-labelledby="about-title">
+      <div class="scene-bg">
+        <SceneMount client:idle scene="tunnel" poster={poster('tunnel')} alt="A symmetrical data-center aisle: brushed-metal server racks with green status lights, a lit central track and overhead cables." />
+      </div>
+      <div class="about-rail" aria-hidden="true"><i></i></div>
+      <div class="scene-content wrap">
+        <div class="about-block">
+          <div class="scrim" style="padding:2.2rem 2.4rem 2.2rem 0;max-width:900px">
+            <h2 id="about-title" class="h2 about-line" style="margin:1.1rem 0 1.6rem">{about.line[0]} {about.line[1]} <span class="accent">{about.line[2]}</span> {about.line[3]}</h2>
+            <div class="lede" style="display:grid;gap:.8rem">{about.body.map((b) => <p style="margin:0">{b}</p>)}</div>
+            <p style="margin-top:1.4rem"><a class="learn" href={profile.linkedin} target="_blank" rel="noopener noreferrer">More on LinkedIn <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
+          </div>
+        </div>
+        <div class="about-block">
+          <article class="edu">
+            <p class="label">Education, class of {education.graduation}</p>
+            <h3>{education.school}</h3>
+            <p style="margin:0;color:var(--signal)">{education.degree}</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.2rem;margin-top:1.4rem">
+              <div><p class="label" style="margin:0">Honors</p><ul>{education.honors.map((h) => <li>{h}</li>)}</ul></div>
+              <div><p class="label" style="margin:0">Coursework</p><ul class="chip-list" style="margin-top:.6rem">{education.coursework.map((c) => <li class="chip">{c}</li>)}</ul></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="network" class="scene-section city" data-section data-cursor="3d" aria-labelledby="net-title">
+      <div class="scene-bg">
+        <SceneMount client:idle scene="city" variant="blue" poster={poster('city')} alt="A night city mirrored in still water with a white-cyan beam at its centre; four highlighted buildings mark the teams listed." />
+      </div>
+      <div class="scene-content wrap pass">
+        <div class="city-block">
+          <div class="section-head scrim" style="padding:2rem 2rem 2rem 0;max-width:760px">
+            <h2 id="net-title" class="h2" data-scramble>Teams I <span class="accent">build</span> with</h2>
+            <p class="lede">Student orgs and teams where I lead, build and defend. Each one is an asset on the map; hover, focus or tap one to select it.</p>
+            <ul class="legend label interactive" aria-label="Map legend">
+              <li><span class="k" style="background:#5d7b98"></span>Team (asset)</li>
+              <li><span class="k" style="background:var(--alert)"></span>Selected</li>
+              <li><span class="k" style="width:3px;height:14px;background:var(--signal)"></span>Secure channel</li>
+              <li><span class="k" style="background:#9fb8d6;width:6px;height:6px"></span>Exposed hosts</li>
+              <li><span class="k" style="width:2px;height:10px;background:#8fdfff"></span>Traffic</li>
+            </ul>
+          </div>
+        </div>
+        <div class="city-block">
+          <ol class="org-list interactive">
+            {organizations.map((o, i) => (
+              <li>
+                <button type="button" class="org-btn" data-org={i} aria-pressed="false">
+                  <span class="sq" aria-hidden="true"></span>
+                  <span>
+                    <span class="org-name">{o.company}</span>
+                    {o.positions.map((p) => <span class="org-role">{p.role}, {p.start} – {p.end}</span>)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills" class="scene-section skills" data-section aria-labelledby="skills-title">
+      <div class="scene-bg">
+        <SceneMount client:idle scene="glass" poster={poster('glass')} alt="Faceted frosted-glass shards over a blue and white particle wave." />
+      </div>
+      <div class="scene-content wrap" style="padding-top:18vh;padding-bottom:22vh">
+        <div class="section-head" style="margin-bottom:3rem;max-width:760px">
+          <h2 id="skills-title" class="h2" data-scramble>Tools I <span class="accent">trust</span></h2>
+        </div>
+        <div class="skills-grid">
+          {skills.map((g, gi) => (
+            <article class="glass" tabindex="0" aria-label={`${g.group} skills`}>
+              <h3>{g.group}</h3>
+              <ul>{g.items.map((s) => <li>{s}</li>)}</ul>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="scene-section contact" data-section data-cursor="3d" aria-labelledby="contact-title">
+      <div class="scene-bg">
+        <SceneMount client:idle scene="city" variant="red" poster={poster('contact')} alt="The same city at night, washed red-orange, slowly rotating." />
+      </div>
+      <div class="scene-content">
+        <div class="contact-center">
+          <div>
+            <h2 id="contact-title" class="display contact-title" style="margin:1.2rem 0 1.4rem">Let's build something that <span class="accent">holds</span></h2>
+            <p class="lede" style="margin:0 auto">{profile.status}. Based in {profile.location}.</p>
+            <ul class="contact-links">
+              <li><a class="pill pill-solid" data-magnetic href={`mailto:${profile.email}?subject=Hello%20Akash`}>Email</a></li>
+              <li><a class="pill" data-magnetic href={profile.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
+              <li><a class="pill" data-magnetic href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
+              <li><button class="pill" type="button" data-copy={profile.email}><span aria-hidden="true">⧉</span><span>Copy email</span></button></li>
+            </ul>
+            <p class="label" style="margin-top:1.4rem;text-transform:none;letter-spacing:.06em">{profile.email}</p>
+          </div>
+        </div>
+        <footer class="footer label">
+          <a href={`${base}privacy/`}>Privacy policy</a>
+          <span>{profile.name}, all rights reserved</span>
+          <span>©2026</span>
+        </footer>
+      </div>
+    </section>
+  </main>
+</Base>

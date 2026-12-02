@@ -1,0 +1,17 @@
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+
+# Local QA tooling and working notes (not needed to build or run the site)
+/qa/
+/scripts/
+/QA_REPORT.md
+/TASTE_BRIEF.md
+
+# Env / logs / OS
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

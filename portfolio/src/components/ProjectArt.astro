@@ -1,0 +1,89 @@
+---
+// Generative, deterministic card art. Abstract only: no fabricated screenshots or data.
+interface Props { kind: 'scan' | 'pose' | 'qubit' | 'arena' | 'empty'; id: string }
+const { kind, id } = Astro.props;
+let seed = [...id].reduce((a, c) => a + c.charCodeAt(0), 7);
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const W = 800, H = 500;
+
+const grid = [] as string[];
+for (let x = 0; x <= W; x += 40) grid.push(`M${x} 0V${H}`);
+for (let y = 0; y <= H; y += 40) grid.push(`M0 ${y}H${W}`);
+
+const nodes = Array.from({ length: 46 }, () => ({ x: 300 + rnd() * 470, y: 40 + rnd() * 420, r: 1.5 + rnd() * 3 }));
+const pose = { head: [420, 150], neck: [420, 190], rs: [385, 200], ls: [455, 196], re: [360, 150], le: [490, 160], rh: [352, 104], lh: [520, 120], hip: [425, 285], rk: [380, 340], lk: [470, 350], rf: [395, 410], lf: [520, 380] } as Record<string, number[]>;
+const bones = [['head', 'neck'], ['neck', 'rs'], ['neck', 'ls'], ['rs', 're'], ['re', 'rh'], ['ls', 'le'], ['le', 'lh'], ['neck', 'hip'], ['hip', 'rk'], ['rk', 'rf'], ['hip', 'lk'], ['lk', 'lf']];
+const dust = Array.from({ length: 160 }, () => {
+  const t = rnd();
+  return { x: 470 + t * 300 + (rnd() - 0.5) * 60, y: 100 + rnd() * 320, r: 0.8 + rnd() * 2, o: 0.9 - t * 0.8 };
+});
+const desks = Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2 + 0.3; return { x: 560 + Math.cos(a) * 170, y: 250 + Math.sin(a) * 170 * 0.5 }; });
+const holds = Array.from({ length: 22 }, () => ({ x: 40 + rnd() * 720, y: 30 + rnd() * 440, r: 6 + rnd() * 12 }));
+---
+<svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id={`g-${id}`} x1="0" y1="0" x2="1" y2="1">
+      {kind === 'scan' && (<><stop offset="0" stop-color="#061a3a" /><stop offset=".55" stop-color="#0a3d66" /><stop offset="1" stop-color="#0fb4d8" /></>)}
+      {kind === 'pose' && (<><stop offset="0" stop-color="#15181c" /><stop offset=".6" stop-color="#2a2f36" /><stop offset="1" stop-color="#4b525c" /></>)}
+      {kind === 'qubit' && (<><stop offset="0" stop-color="#070b1a" /><stop offset=".6" stop-color="#121a3d" /><stop offset="1" stop-color="#1d6c86" /></>)}
+      {kind === 'arena' && (<><stop offset="0" stop-color="#05070b" /><stop offset=".6" stop-color="#0d1824" /><stop offset="1" stop-color="#3a1a10" /></>)}
+      {kind === 'empty' && (<><stop offset="0" stop-color="#0a0f16" /><stop offset="1" stop-color="#0c131c" /></>)}
+    </linearGradient>
+    <radialGradient id={`sweep-${id}`} cx="0" cy="0" r="1">
+      <stop offset="0" stop-color="#38e1ff" stop-opacity=".55" /><stop offset="1" stop-color="#38e1ff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width={W} height={H} fill={`url(#g-${id})`} />
+  <path d={grid.join('')} stroke="rgba(232,238,244,.08)" stroke-width="1" />
+
+  {kind === 'scan' && (
+    <g>
+      {[60, 120, 180, 240].map((r) => <circle cx="560" cy="250" r={r} fill="none" stroke="rgba(56,225,255,.35)" stroke-dasharray={r === 240 ? '4 8' : undefined} />)}
+      <path d="M560 250 L800 130 A260 260 0 0 1 820 300 Z" fill={`url(#sweep-${id})`} opacity=".55" />
+      <path d="M560 0V500M300 250H800" stroke="rgba(56,225,255,.25)" />
+      {nodes.map((n, i) => <circle cx={n.x} cy={n.y} r={n.r} fill={i % 13 === 0 ? '#ff4a2d' : 'rgba(232,238,244,.85)'} />)}
+      {nodes.slice(0, 14).map((n, i) => <path d={`M${n.x} ${n.y}L${nodes[i + 14].x} ${nodes[i + 14].y}`} stroke="rgba(232,238,244,.18)" />)}
+    </g>
+  )}
+  {kind === 'pose' && (
+    <g>
+      {holds.map((h) => <circle cx={h.x} cy={h.y} r={h.r} fill="rgba(232,238,244,.07)" stroke="rgba(232,238,244,.12)" />)}
+      {bones.map(([a, b]) => <path d={`M${pose[a][0]} ${pose[a][1]}L${pose[b][0]} ${pose[b][1]}`} stroke="rgba(232,238,244,.85)" stroke-width="5" stroke-linecap="round" />)}
+      {Object.values(pose).map(([x, y]) => <circle cx={x} cy={y} r="7" fill="#e8eef4" stroke="#38e1ff" stroke-width="2" />)}
+      {dust.map((d) => <circle cx={d.x} cy={d.y} r={d.r} fill="#e8eef4" opacity={d.o} />)}
+    </g>
+  )}
+  {kind === 'qubit' && (
+    <g fill="none">
+      <circle cx="560" cy="250" r="150" stroke="rgba(232,238,244,.6)" stroke-width="1.5" />
+      <ellipse cx="560" cy="250" rx="150" ry="44" stroke="rgba(232,238,244,.35)" stroke-dasharray="5 6" />
+      <path d="M560 90V410" stroke="rgba(232,238,244,.3)" />
+      <path d="M560 250L650 150" stroke="#38e1ff" stroke-width="4" stroke-linecap="round" />
+      <circle cx="650" cy="150" r="8" fill="#38e1ff" />
+      {[120, 180, 240, 300].map((y) => <path d={`M40 ${y}H360`} stroke="rgba(232,238,244,.4)" />)}
+      {[[90, 120, 'H'], [150, 180, 'H'], [230, 240, 'X'], [300, 300, 'Z']].map(([x, y, g]) => (
+        <g><rect x={Number(x) - 18} y={Number(y) - 18} width="36" height="36" fill="#0a0f16" stroke="#38e1ff" /><text x={x} y={Number(y) + 6} text-anchor="middle" fill="#e8eef4" font-family="monospace" font-size="18">{g}</text></g>
+      ))}
+      <path d="M190 120V240" stroke="#38e1ff" stroke-width="2" /><circle cx="190" cy="120" r="6" fill="#38e1ff" /><circle cx="190" cy="240" r="14" stroke="#38e1ff" stroke-width="2" /><path d="M176 240H204M190 226V254" stroke="#38e1ff" stroke-width="2" />
+    </g>
+  )}
+  {kind === 'arena' && (
+    <g fill="none">
+      {[240, 170, 100, 45].map((r, i) => <ellipse cx="560" cy="250" rx={r} ry={r * 0.5} stroke={i === 0 ? 'rgba(255,106,61,.45)' : 'rgba(56,225,255,.4)'} stroke-dasharray={i === 0 ? '5 8' : undefined} />)}
+      {desks.map((d, i) => <path d={`M560 250L${d.x} ${d.y}`} stroke="rgba(232,238,244,.12)" />)}
+      {desks.map((d, i) => <rect x={d.x - 9} y={d.y - 9} width="18" height="18" rx="3" fill={i === 2 || i === 3 ? '#ff4a2d' : i === 7 ? 'rgba(200,225,255,.35)' : '#1b2a38'} stroke={i === 7 ? '#cfe6ff' : 'rgba(56,225,255,.55)'} />)}
+      <path d="M560 205L582 250L560 295L538 250Z" fill="#e8eef4" stroke="#8a97a5" />
+      <path d="M560 205L560 295M538 250H582" stroke="rgba(5,7,11,.35)" />
+      <path d="M735 392L755 372L775 392L755 412Z" stroke="#ff6a3d" stroke-width="2.5" />
+      <path d="M755 392L690 335" stroke="#ff6a3d" stroke-dasharray="3 5" />
+      <ellipse cx="420" cy="190" rx="26" ry="9" stroke="#38e1ff" stroke-width="3" />
+      <path d="M420 199V232" stroke="#38e1ff" stroke-dasharray="3 4" />
+    </g>
+  )}
+  {kind === 'empty' && (
+    <g fill="none" stroke="rgba(138,151,165,.5)" stroke-dasharray="8 10" stroke-width="2">
+      <rect x="250" y="130" width="300" height="240" rx="16" />
+      <path d="M400 210V290M360 250H440" stroke-dasharray="0" />
+    </g>
+  )}
+</svg>

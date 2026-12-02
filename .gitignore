@@ -1,0 +1,11 @@
+# Design audit and QA artefacts (local only)
+/unslop/
+
+# Empty leftover folder
+/static/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

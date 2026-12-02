@@ -1,0 +1,20 @@
+import{a as e,n as t}from"./scheduler.MT6sy74c.js";import{$ as n,A as r,K as i,S as a,_ as o,a as s,j as c,mt as l,r as u,s as d,w as f}from"./shared.DeoN8R3-.js";import{i as p,o as m,r as h,s as g,t as _}from"./dist.DL6T_r9n.js";var v=e(t(),1),y=f(),b=`
+  uniform float uTime;
+  attribute float aSeed;
+  varying float vH;
+  void main() {
+    vec3 p = position;
+    float w = sin(p.x * 0.35 + uTime * 0.6) * 0.9 + sin(p.z * 0.5 + uTime * 0.45) * 0.6 + sin((p.x + p.z) * 0.18 - uTime * 0.3) * 1.1;
+    p.y += w;
+    vH = w;
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_PointSize = (1.6 + aSeed * 1.8) * (26.0 / -mv.z);
+    gl_Position = projectionMatrix * mv;
+  }`,x=`
+  varying float vH;
+  void main() {
+    vec2 c = gl_PointCoord - 0.5;
+    float a = smoothstep(0.5, 0.1, length(c));
+    vec3 col = mix(vec3(0.25, 0.55, 1.0), vec3(0.95, 0.98, 1.0), smoothstep(0.4, 2.2, vH));
+    gl_FragColor = vec4(col * 1.4, a * 0.75);
+  }`;function S(){let e=(0,v.useMemo)(()=>({uTime:{value:0}}),[]),t=(0,v.useMemo)(()=>{let e=new Float32Array(35700),t=new Float32Array(11900),n=0;for(let r=0;r<170;r++)for(let i=0;i<70;i++)e.set([(r-85)*.32,0,-i*.36+4],n*3),t[n++]=Math.random();let i=new c;return i.setAttribute(`position`,new r(e,3)),i.setAttribute(`aSeed`,new r(t,1)),i},[]);return o((t,n)=>e.uTime.value+=n),(0,y.jsx)(`points`,{geometry:t,position:[0,-3.2,-6],children:(0,y.jsx)(`shaderMaterial`,{vertexShader:b,fragmentShader:x,uniforms:e,transparent:!0,depthWrite:!1,blending:2})})}var C=[{pos:[-4.2,1.6,-2],s:1.25,kind:`oct`},{pos:[4.4,1.9,-3],s:1.5,kind:`ico`},{pos:[-1.2,-1.6,-1.5],s:.9,kind:`dod`},{pos:[2.1,-1.9,-.5],s:.75,kind:`oct`},{pos:[2,3,-5],s:.85,kind:`ico`}];function w(){let e=(0,v.useRef)([]),t=(0,v.useMemo)(()=>({ico:new n(1,0),oct:new l(1,0),dod:new i(1,0)}),[]),r=(0,v.useRef)({x:0,y:0});return o(({clock:t},n)=>{let i=1-Math.exp(-2.5*Math.min(n,.05));r.current.x+=(u.y*.5-r.current.x)*i,r.current.y+=(u.x*.6-r.current.y)*i,e.current.forEach((e,n)=>{if(!e)return;let i=t.elapsedTime*.25+n;e.rotation.set(i*.6+r.current.x,i*.8+r.current.y,i*.2),e.position.y=C[n].pos[1]+Math.sin(i*2)*.15})}),(0,y.jsx)(y.Fragment,{children:C.map((n,r)=>(0,y.jsx)(`mesh`,{ref:t=>{t&&(e.current[r]=t)},geometry:t[n.kind],position:n.pos,scale:n.s,children:(0,y.jsx)(`meshPhysicalMaterial`,{color:`#d7ecff`,transmission:.9,roughness:.35,thickness:.5,ior:1.45,clearcoat:.4,flatShading:!0,envMapIntensity:1.4,attenuationColor:`#9fb8ff`,attenuationDistance:2.5})},r))})}function T(){let e=(0,v.useRef)(null);return o(({clock:t})=>{let n=1+Math.sin(t.elapsedTime*.8)*.04;e.current.scale.setScalar(n)}),(0,y.jsxs)(`mesh`,{ref:e,position:[2.4,4.1,-9],children:[(0,y.jsx)(`sphereGeometry`,{args:[.95,48,48]}),(0,y.jsx)(`meshBasicMaterial`,{color:[.5,1.3,2.4],toneMapped:!1})]})}function E({section:e}){let{camera:t,size:n}=a(),r=n.width<800,i=d(e,`top bottom`,`bottom top`),c=s();return o(()=>{let e=i.current.value;t.position.set(0,.6-e*1.2,9-e*1.5),t.lookAt(0,0,-3)},0),(0,y.jsxs)(y.Fragment,{children:[(0,y.jsx)(`color`,{attach:`background`,args:[`#04060c`]}),(0,y.jsx)(`fog`,{attach:`fog`,args:[`#04060c`,10,30]}),(0,y.jsx)(`directionalLight`,{position:[3,5,6],intensity:1.4,color:`#f0f6ff`}),(0,y.jsx)(`pointLight`,{position:[-3,2,-6],intensity:40,color:`#38e1ff`,distance:16}),(0,y.jsx)(`pointLight`,{position:[4,-1,-6],intensity:30,color:`#8a6bff`,distance:16}),(0,y.jsx)(`hemisphereLight`,{args:[`#1d2840`,`#04060c`,.5]}),(0,y.jsxs)(g,{resolution:128,frames:1,children:[(0,y.jsx)(m,{form:`rect`,intensity:3,position:[0,5,2],scale:[10,1.5,1],"rotation-x":Math.PI/2}),(0,y.jsx)(m,{form:`rect`,intensity:2,color:`#38e1ff`,position:[-6,0,0],"rotation-y":Math.PI/2,scale:[6,1,1]}),(0,y.jsx)(m,{form:`rect`,intensity:2,color:`#8a6bff`,position:[6,0,0],"rotation-y":-Math.PI/2,scale:[6,1,1]})]}),!r&&(0,y.jsx)(T,{}),(0,y.jsx)(S,{}),(0,y.jsx)(w,{}),(0,y.jsxs)(h,{multisampling:0,enableNormalPass:!1,children:[(0,y.jsx)(_,{mipmapBlur:!0,luminanceThreshold:.8,intensity:c?.6:.9}),(0,y.jsx)(p,{offset:.25,darkness:.8})]})]})}export{E as default};
